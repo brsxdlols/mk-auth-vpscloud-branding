@@ -35,3 +35,11 @@ A versao `20261112-mobilefooter1` compacta os espacamentos do login ate 767px e 
 A versao `20261112-mobilefit4` remove a barra de rolagem forcada pelo CSS nativo quando o conteudo cabe, zera as margens extras da identificacao no rodape e compacta telas de celular com ate 700px de altura. Nao oculta controles nem bloqueia a rolagem necessaria com teclado aberto, zoom ou tela muito baixa.
 
 A versao `20261112-readable5` aumenta a legibilidade dos links, direitos autorais e tarja do provedor no celular, mantendo os links centralizados e o rodape no fim da tela.
+
+## Entrega do jQuery por proxy/cache
+
+O instalador do login tambem configura `/etc/apache2/conf-available/vpscloud-login-jquery-version.conf`, habilita `mod_substitute` e valida o Apache antes de recarrega-lo com `graceful`. Isso acrescenta uma versao derivada do SHA256 do proprio `admin/scripts/jquery.js` a sua referencia no HTML de `/admin/login.hhvm`, evitando reutilizar uma resposta antiga com erro do proxy para a URL sem versao. O arquivo jQuery, `login.hhvm`, `executar_login.hhvm`, a confirmacao humana e o envio nativo nao sao editados.
+
+Requer o Apache Debian do MK-Auth e os comandos `apache2ctl`, `a2enmod`, `a2dismod`, `a2enconf` e `a2disconf`. Se essa configuracao falhar, a instalacao termina com `[ERRO]`; a configuracao Apache anterior e restaurada automaticamente quando possivel. As outras etapas da instalacao podem ja ter sido aplicadas. `--central-only` nao configura essa entrega.
+
+O backup do login registra `jquery-delivery-state.json` e, quando existia, `vpscloud-login-jquery-version.conf`. Para reverter manualmente, consulte esse estado: restaure a configuracao anterior; se ela nao existia, desabilite somente `vpscloud-login-jquery-version` com `a2disconf`. Valide com `apache2ctl configtest` antes de `apache2ctl graceful`. O desinstalador do tema remove apenas o loader e preserva essa correcao de entrega do jQuery.

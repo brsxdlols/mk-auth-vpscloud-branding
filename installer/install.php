@@ -12,6 +12,8 @@ function installStatus($message, $success = true)
     fwrite($stream, ($color ? $code : '') . $label . $message . ($color ? "\033[0m" : '') . "\n");
 }
 
+require_once __DIR__ . '/jquery-delivery.php';
+
 $root = dirname(__DIR__);
 $backupDir = '/opt/mk-auth/backups/vpscloud-branding';
 $mode = $argv[1] ?? '--all';
@@ -174,6 +176,8 @@ php_value auto_prepend_file "/var/www/vpscloud-auth-prepend.php"
 # END VPSCLOUD AUTH PRESENTATION
 HTACCESS;
     if (file_put_contents($htaccess, $rules . "\n") === false) throw new RuntimeException('Falha ao configurar login/logout.');
+    installNativeJqueryDelivery($snapshot);
+    installStatus("Referencia do jQuery nativo versionada na resposta do login.");
     installStatus("Identidade do login MK-AUTH VPS CLOUD instalada.");
 }
 
